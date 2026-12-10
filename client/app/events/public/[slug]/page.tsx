@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense,useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { API_URL } from "../../../../lib/api";
 
@@ -140,7 +140,7 @@ function normalizeUrl(url?: string) {
   return `https://${value}`;
 }
 
-export default function PublicEventPage() {
+function PublicEventContent() {
   const params = useParams();
   const slug = params.slug as string;
 
@@ -2277,5 +2277,26 @@ const [customAnswers, setCustomAnswers] = useState<
 
       `}</style>
     </main>
+  );
+}
+export default function PublicEventPage() {
+  return (
+    <Suspense
+      fallback={
+        <main
+          style={{
+            minHeight: "100vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontFamily: "Inter, system-ui, sans-serif",
+          }}
+        >
+          Loading event...
+        </main>
+      }
+    >
+      <PublicEventContent />
+    </Suspense>
   );
 }
