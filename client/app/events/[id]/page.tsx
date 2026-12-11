@@ -54,6 +54,12 @@ export default function EventDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingRegistration, setUpdatingRegistration] = useState(false);
+  const [siteOrigin, setSiteOrigin] = useState("");
+  const [copyMessage, setCopyMessage] = useState("");
+
+  useEffect(() => {
+  setSiteOrigin(window.location.origin);
+  }, []);
 
   // Read the event ID from the current URL on the client.
     useEffect(() => {
@@ -174,6 +180,22 @@ async function toggleRegistrationStatus() {
     return time;
   }
 
+  const publicUrl =
+  siteOrigin && event?.slug
+    ? `${siteOrigin}/events/public/${encodeURIComponent(event.slug)}`
+    : "";
+
+async function copyPublicUrl() {
+  if (!publicUrl || event?.status !== "PUBLISHED") return;
+
+  try {
+    await navigator.clipboard.writeText(publicUrl);
+    setCopyMessage("Public URL copied successfully!");
+  } catch {
+    setCopyMessage("Unable to copy URL. Please copy it manually.");
+  }
+}
+
   if (loading) {
     return (
       <main className="event-details-page">
@@ -244,6 +266,124 @@ async function toggleRegistrationStatus() {
             {event.status}
           </span>
         </section>
+
+
+        <section
+          style={{
+            background: "#eff6ff",
+            border: "1px solid #bfdbfe",
+            borderRadius: "12px",
+            padding: "18px 20px",
+            marginBottom: "22px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "12px",
+              marginBottom: "12px",
+            }}
+          >
+            <div>
+              <h2 style={{ margin: 0, fontSize: "18px", color: "#1e3a8a" }}>
+                Public Landing Page
+              </h2>
+              <small style={{ color: "#475569" }}>
+                Share this link with participants to access your event page.
+              </small>
+            </div>
+
+            <span
+              style={{
+                background: event.status === "PUBLISHED" ? "#dcfce7" : "#fef3c7",
+                color: event.status === "PUBLISHED" ? "#166534" : "#92400e",
+                padding: "5px 10px",
+                borderRadius: "20px",
+                fontSize: "12px",
+                fontWeight: 600,
+              }}
+            >
+              {event.status === "PUBLISHED" ? "Publicly Available" : "Not Published"}
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
+            <input
+              readOnly
+              value={publicUrl || "Generating public URL..."}
+              style={{
+                flex: 1,
+                minWidth: "200px",
+                padding: "11px",
+                border: "1px solid #cbd5e1",
+                borderRadius: "7px",
+                background: "#fff",
+                color: "#334155",
+                fontSize: "13px",
+              }}
+            />
+
+    <button
+      type="button"
+      onClick={copyPublicUrl}
+      disabled={!publicUrl || event.status !== "PUBLISHED"}
+      style={{
+        padding: "11px 16px",
+        background: "#2563eb",
+        color: "#fff",
+        border: 0,
+        borderRadius: "7px",
+        cursor: event.status === "PUBLISHED" ? "pointer" : "not-allowed",
+        opacity: event.status === "PUBLISHED" ? 1 : 0.5,
+      }}
+    >
+      Copy URL
+    </button>
+
+    {event.status === "PUBLISHED" && publicUrl && (
+      <a
+        href={publicUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          padding: "11px 16px",
+          background: "#fff",
+          color: "#2563eb",
+          border: "1px solid #bfdbfe",
+          borderRadius: "7px",
+          textDecoration: "none",
+          fontSize: "13px",
+          fontWeight: 600,
+        }}
+      >
+        Open Page ↗
+      </a>
+    )}
+  </div>
+
+  {copyMessage && (
+    <small style={{ display: "block", marginTop: "10px", color: "#166534" }}>
+      {copyMessage}
+    </small>
+  )}
+
+  {event.status !== "PUBLISHED" && (
+    <small style={{ display: "block", marginTop: "10px", color: "#92400e" }}>
+      Publish your event to make this page accessible to participants.
+    </small>
+  )}
+</section>
+
 
         {event.bannerUrl && (
           <div className="event-details-banner">

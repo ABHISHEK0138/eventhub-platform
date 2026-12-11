@@ -159,9 +159,15 @@ export default function EventsPage() {
             </p>
           </div>
 
+        <div className="events-header-actions">
+          <Link href="/dashboard" className="events-back-btn">
+            ← Back to Dashboard
+          </Link>
+
           <Link href="/events/new" className="events-create-btn">
             + Create Event
           </Link>
+        </div>
         </header>
 
         <section className="events-stats">
